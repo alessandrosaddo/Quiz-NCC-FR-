@@ -23,7 +23,8 @@
     --no-bg: #fbe7e7;
     --green-sign: #0b6b3c;
     --radius: 12px;
-    --gutter: clamp(16px, 4vw, 48px);
+    /* gli env() tengono il contenuto fuori dal notch in orizzontale */
+    --gutter: max(clamp(16px, 4vw, 48px), env(safe-area-inset-left), env(safe-area-inset-right));
     --ease: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
@@ -425,7 +426,31 @@ noscript { order: 4; padding: 24px; text-align: center; }
 }
 
 @media (max-width: 479px) {
+    dialog { padding: 20px 16px; }
+    .map { gap: 6px; }
     [data-view="quiz"] .brand { gap: 0; font-size: 0; }
+}
+
+/* ---------- Telefono in orizzontale ---------- */
+@media (max-height: 480px) and (orientation: landscape) {
+    .bar { min-height: 52px; padding-block: 4px; }
+    .bar .btn { min-height: 44px; }
+    .road { height: 54px; }
+    [data-view="home"] .road { height: 64px; }
+    [data-view="home"] .car { width: 50px; }
+    .home { padding-bottom: 12px; }
+    .sign { padding: 26px 34px; }
+    .sign h1 { max-width: none; font-size: 2rem; }
+    .sign p { max-width: 62ch; margin-top: 8px; font-size: 1rem; }
+    .sign .btn { align-self: flex-start; min-height: 48px; margin-top: 16px; padding-inline: 24px; }
+    .quiz { padding-top: 8px; }
+    .question { margin: 6px 0 14px; font-size: 1.25rem; }
+    .answers { gap: 8px; }
+    .answer { min-height: 52px; padding-block: 8px; }
+    .actions { padding-block: 6px calc(6px + env(safe-area-inset-bottom)); }
+    .actions .btn { min-height: 44px; }
+    dialog { width: min(620px, calc(100vw - 32px)); padding: 16px 20px; }
+    .map { grid-template-columns: repeat(9, 1fr); gap: 6px; margin-top: 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
