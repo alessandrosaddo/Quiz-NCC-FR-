@@ -3,464 +3,131 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quiz NCC</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            text-align: center;
-        }
-
-        .question {
-            font-size: 1.1em;
-            margin: 20px 0;
-            max-width: 600px;
-            margin-left: auto;
-            margin-right: auto;
-            text-align: left;
-            word-wrap: break-word;
-        }
-
-        .answer-container {
-            text-align: left;
-            width: 100%;
-            margin-left: 0;
-            padding-left: 20px;
-        }
-
-        .answer-container label {
-            display: block;
-            margin:  0;
-            padding-left: 25px;
-            text-indent: -25px;
-        }
-
-        .correct {
-            background-color: lightgreen;
-        }
-
-        .incorrect {
-            background-color: lightcoral;
-        }
-
-        .error {
-            color: red;
-            font-weight: bold;
-        }
-
-        .btn {
-            font-size: 1em;
-            padding: 10px;
-            margin-top: 5px;
-            cursor: pointer;
-            width: auto;
-            min-width: 80px;
-            background-color: #f0f0f0;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-        }
-
-        .btn:hover {
-            background-color: #e0e0e0;
-        }
-
-        .button-container {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            position: sticky;
-            bottom: 0;
-            background-color: white;
-            padding: 10px 20px;
-            z-index: 1000;
-            border-top: 1px solid #ccc;
-            width: 100%;
-            max-width: 600px;
-            margin-left: auto;
-            margin-right: auto;
-        }
-
-        .end-quiz-btn {
-            margin-left: auto;
-        }
-
-        .result {
-            font-size: 1em;
-            font-weight: bold;
-            margin-top: 20px;
-        }
-
-        #question-progress {
-            margin-top: 10px;
-        }
-
-        .progress-item {
-            display: inline-block;
-            width: 20px;
-            height: 20px;
-            border: 1px solid #ccc;
-            margin: 2px;
-            cursor: pointer;
-        }
-
-        .unanswered {
-            background-color: lightgray;
-        }
-
-        .wrong-question {
-            text-align: left;
-            margin: 10px auto;
-            width: 80%;
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-        }
-
-        .wrong-question p {
-            margin: 5px 0;
-        }
-
-        .wrong-question p[style*="red"] {
-            color: red;
-        }
-
-        .wrong-question p[style*="green"] {
-            color: green;
-        }
-
-        /* Aggiungi qui le modifiche per i dispositivi mobili */
-        @media screen and (max-width: 767px) {
-            body {
-                padding: 10px;
-            }
-
-            .question {
-                font-size: 1em;
-                max-width: 100%;
-                padding: 0 10px;
-            }
-
-            .answer-container {
-                padding-left: 10px;
-            }
-
-            .answer-container label {
-                padding-left: 20px;
-                text-indent: -20px;
-            }
-
-            .button-container {
-                padding: 10px;
-                max-width: 100%;
-            }
-
-            .btn {
-                font-size: 0.9em;
-                padding: 8px;
-            }
-
-            .progress-item {
-                width: 15px;
-                height: 15px;
-            }
-
-            .wrong-question {
-                width: 100%;
-                padding: 5px;
-            }
-
-            h1 {
-                font-size: 1.5em;
-            }
-
-            #global-timer {
-                font-size: 1.2em;
-            }
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Quiz NCC Frosinone</title>
+    <meta name="description" content="Quiz per esercitarsi all'esame NCC in provincia di Frosinone: 25 domande a caso, 30 minuti, 18 risposte giuste per passare.">
+    <meta name="theme-color" content="#e9edf0">
+    <script>
+        // Prima del CSS, così la pagina non lampeggia: scelta salvata, altrimenti tema del dispositivo
+        (() => {
+            let theme = null;
+            try { theme = localStorage.getItem("theme"); } catch {}
+            if (theme !== "light" && theme !== "dark") theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+            document.documentElement.dataset.theme = theme;
+        })();
+    </script>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a4da3'/%3E%3Cpath d='M16 5v5m0 3.5v5m0 3.5v5' stroke='%23fff' stroke-width='4'/%3E%3C/svg%3E">
+    <link rel="preload" href="assets/fonts/overpass.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="assets/style.css">
 </head>
 
-<body>
-<h1>Quiz NCC (FR)</h1>
+<body data-view="home">
 
-<div id="global-timer" style="font-size: 1.5em; margin: 10px 0;"></div>
+    <svg width="0" height="0" class="sprite" aria-hidden="true">
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+        <symbol id="i-cross" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11m0-11l-11 11"/></symbol>
+        <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14m-6-6l6 6-6 6"/></symbol>
+        <symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5m6-6l-6 6 6 6"/></symbol>
+        <symbol id="i-grid" viewBox="0 0 24 24"><path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z"/></symbol>
+        <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1.1 1.1M17.3 17.3l1.1 1.1M5.6 18.4l1.1-1.1M17.3 6.7l1.1-1.1"/></symbol>
+        <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol>
+    </svg>
 
-<div id="question-progress"></div>
+    <header class="bar">
+        <p class="brand"><span class="plate">FR</span> Quiz NCC</p>
+        <div class="bar-side">
+            <p class="timer" id="timer" role="timer" aria-label="Tempo rimanente">30:00</p>
+            <button class="btn btn-quiet" id="end-btn" type="button">Termina</button>
+            <button class="btn-icon theme-btn" id="theme-btn" type="button">
+                <svg class="icon" aria-hidden="true"><use id="theme-icon" href="#i-moon"/></svg>
+            </button>
+        </div>
+    </header>
 
-<div id="question-number"></div>
+    <!-- Un tratto della mezzeria per ogni domanda. La versione accessibile è l'elenco in #map-dialog -->
+    <div class="road" id="road" aria-hidden="true">
+        <div class="road-inner">
+            <div class="dashes" id="dashes"></div>
+            <div class="car-track" id="car-track">
+                <svg class="car" viewBox="0 0 92 44">
+                    <path d="M58 5l5-4h4l-2 5zM58 39l5 4h4l-2-5z" fill="#1d5fc0"/>
+                    <rect x="2" y="4" width="88" height="36" rx="13" fill="#3b86f0"/>
+                    <path d="M62 9c5 6 5 20 0 26l-9-4c2-5 2-13 0-18z" fill="#0f1a28"/>
+                    <path d="M15 11c-3 6-3 16 0 22l8-3c-1-5-1-11 0-16z" fill="#0f1a28"/>
+                    <path d="M25 9h26l-2 3H28zM25 35h26l-2-3H28z" fill="#0f1a28"/>
+                    <path d="M83 9c3 2 4 4 5 7l-5-1zM83 35c3-2 4-4 5-7l-5 1z" fill="#fff3c4"/>
+                    <path d="M4 11h3v7H3zM4 33h3v-7H3z" fill="#e5484d"/>
+                </svg>
+            </div>
+        </div>
+    </div>
 
-<div id="quiz-container"></div>
+    <main>
+        <section class="home" id="view-home">
+            <div class="sign">
+                <h1>Preparati all’esame NCC di Frosinone</h1>
+                <p id="home-text">25 domande estratte a caso, 30 minuti di tempo. Per passare servono almeno 18 risposte giuste.</p>
+                <button class="btn btn-sign" id="start-btn" type="button">Inizia il quiz <svg class="icon"><use href="#i-right"/></svg></button>
+                <p class="load-error" id="load-error" role="alert" hidden>Non riesco a caricare le domande. Controlla la connessione e riprova.</p>
+            </div>
+        </section>
 
-<div id="error-message" class="error"></div>
-
-<div class="button-container">
-    <button id="prev-btn" class="btn" onclick="prevQuestion()">Indietro</button>
-    <button id="next-btn" class="btn" onclick="nextQuestion()">Avanti</button>
-    <button id="end-quiz" class="btn end-quiz-btn" onclick="showResults()">Termina Quiz</button>
-</div>
-
-<div id="result" class="result"></div>
-
-<script>
-    let questions = [];
-    const numQuestions = 25;
-    let currentQuestionIndex = 0;
-    let correctAnswers = 0;
-    let answered = false;
-    let questionStatuses = [];
-    let globalTimeLeft = 1800;
-    let globalTimerInterval;
-
-    async function loadQuiz() {
-        document.getElementById("result").innerText = "";
-        try {
-            const response = await fetch("questions.json");
-            const allQuestions = await response.json();
-            questions = allQuestions.sort(() => 0.5 - Math.random()).slice(0, numQuestions);
-
-            questionStatuses = new Array(numQuestions).fill("unanswered");
-
-            currentQuestionIndex = 0;
-            correctAnswers = 0;
-            answered = false;
-            displayQuestion();
-            updateProgressDisplay();
-        } catch (error) {
-            console.error("Errore nel caricamento del JSON:", error);
-            document.getElementById("quiz-container").innerText = "Impossibile caricare le domande. Riprova più tardi.";
-        }
-    }
-
-    function displayQuestion() {
-        document.getElementById("question-number").innerText = `Domanda ${currentQuestionIndex + 1}/${numQuestions}`;
-        document.getElementById("prev-btn").style.display = "inline-block";
-        document.getElementById("error-message").innerText = "";
-
-        const labels = document.querySelectorAll(`label[name='q${currentQuestionIndex}']`);
-        labels.forEach(label => label.classList.remove("correct", "incorrect"));
-
-        if (currentQuestionIndex < questions.length) {
-            const q = questions[currentQuestionIndex];
-            const answers = q.answers;
-            const questionContainer = document.getElementById("quiz-container");
-
-            // Crea il contenuto della domanda
-            const questionHTML = document.createElement("div");
-            questionHTML.className = "question";
-
-            const questionText = document.createElement("p");
-            questionText.textContent = q.question;
-            questionHTML.appendChild(questionText);
-
-            const answerContainer = document.createElement("div");
-            answerContainer.className = "answer-container";
-
-            answers.forEach((answer, i) => {
-                const label = document.createElement("label");
-                label.setAttribute("name", `q${currentQuestionIndex}`);
-
-                const input = document.createElement("input");
-                input.type = "radio";
-                input.name = `q${currentQuestionIndex}`;
-                input.value = answer;
-                input.onchange = checkAnswerImmediately;
-
-                label.appendChild(input);
-                label.appendChild(document.createTextNode(` ${answer}`));
-                answerContainer.appendChild(label);
-                answerContainer.appendChild(document.createElement("br"));
-            });
-
-            questionHTML.appendChild(answerContainer);
-            questionContainer.innerHTML = ""; // Pulisci il contenitore
-            questionContainer.appendChild(questionHTML); // Aggiungi la nuova domanda
-            answered = false;
-        } else {
-            showResults();
-        }
-    }
-
-    function checkAnswerImmediately() {
-        const selected = document.querySelector(`input[name='q${currentQuestionIndex}']:checked`);
-        const labels = document.querySelectorAll(`label[name='q${currentQuestionIndex}']`);
-        const correctAnswer = questions[currentQuestionIndex].correct.trim(); // Pulisci la risposta corretta
-
-        if (selected) {
-            labels.forEach(label => label.classList.remove("correct", "incorrect"));
-
-            labels.forEach(label => {
-                if (label.innerText.trim() === correctAnswer) {
-                    label.classList.add("correct");
-                }
-            });
-
-            const selectedAnswer = selected.value.trim();
-
-            if (selectedAnswer === correctAnswer) {
-                correctAnswers++;
-                questionStatuses[currentQuestionIndex] = "correct";
-                selected.parentElement.classList.add("correct");
-            } else {
-                questionStatuses[currentQuestionIndex] = "incorrect";
-                selected.parentElement.classList.add("incorrect");
-            }
-
-            questions[currentQuestionIndex].userAnswer = selectedAnswer;
-            updateProgressDisplay();
-        }
-    }
-
-
-    function nextQuestion() {
-        const nextUnanswered = findNextUnanswered(1);
-        if (nextUnanswered === -1) {
-            showResults();
-        } else {
-            currentQuestionIndex = nextUnanswered;
-            displayQuestion();
-            updateProgressDisplay();
-            answered = false;
-        }
-    }
-
-    function prevQuestion() {
-        const prevUnanswered = findNextUnanswered(-1);
-        if (prevUnanswered === -1) {
-            showResults();
-        } else {
-            currentQuestionIndex = prevUnanswered;
-            displayQuestion();
-            updateProgressDisplay();
-            answered = false;
-        }
-    }
-
-    function findNextUnanswered(direction) {
-        let i = currentQuestionIndex;
-
-        if (direction === 1) {
-            i++;
-            while (i < numQuestions) {
-                if (questionStatuses[i] === "unanswered") return i;
-                i++;
-            }
-            i = 0;
-            while (i < currentQuestionIndex) {
-                if (questionStatuses[i] === "unanswered") return i;
-                i++;
-            }
-        } else {
-            i--;
-            while (i >= 0) {
-                if (questionStatuses[i] === "unanswered") return i;
-                i--;
-            }
-            i = numQuestions - 1;
-            while (i > currentQuestionIndex) {
-                if (questionStatuses[i] === "unanswered") return i;
-                i--;
-            }
-        }
-
-        return -1;
-    }
-
-    function showResults() {
-        clearInterval(globalTimerInterval);
-
-        // Nascondi elementi non necessari
-        document.getElementById("quiz-container").style.display = "none";
-        document.getElementById("question-progress").style.display = "none";
-        document.getElementById("prev-btn").style.display = "none";
-        document.getElementById("next-btn").style.display = "none";
-        document.getElementById("end-quiz").style.display = "none";
-        document.getElementById("global-timer").style.display = "none";
-
-        // Nascondi il titolo "Quiz NCC" e il contatore "Domanda n/25"
-        document.querySelector("h1").style.display = "none";
-        document.getElementById("question-number").style.display = "none";
-
-        // Mostra i risultati
-        const percentage = (correctAnswers / numQuestions) * 100;
-        const isPassed = correctAnswers >= 18;
-        const errors = numQuestions - correctAnswers;
-
-        let resultHTML = `
-        <h1>Quiz Terminato</h1>
-        <h2 style="color: ${isPassed ? 'green' : 'red'};">${isPassed ? "PROMOSSO" : "BOCCIATO"}</h2>
-        <p><strong>Errori:</strong> ${errors}</p>
-        <button id="restart-btn" class="btn" onclick="restartQuiz()">Ricomincia Quiz</button>
-    `;
-
-        // Aggiungi le domande sbagliate
-        let wrongAnswersHTML = "<h3>Domande sbagliate:</h3>";
-        questions.forEach((q, index) => {
-            if (questionStatuses[index] === "incorrect" || !q.userAnswer) {
-                const userAnswer = q.userAnswer || "Nessuna risposta";
-                wrongAnswersHTML += `
-                <div class="wrong-question">
-                    <p><strong>Domanda ${index + 1}:</strong> ${q.question}</p>
-                    <p style="color: red;"><strong>Risposta selezionata:</strong> ${userAnswer}</p>
-                    <p style="color: green;"><strong>Risposta corretta:</strong> ${q.correct}</p>
+        <section class="quiz" id="view-quiz" hidden>
+            <div class="quiz-body" id="quiz-body">
+                <div class="quiz-meta">
+                    <span class="code" id="q-code"></span>
+                    <button class="map-btn" id="map-btn" type="button" aria-haspopup="dialog">
+                        <svg class="icon"><use href="#i-grid"/></svg><span id="q-count"></span>
+                    </button>
                 </div>
-                <hr>
-            `;
-            }
-        });
+                <h2 class="question" id="q-text" tabindex="-1"></h2>
+                <div class="answers" id="answers" role="group" aria-labelledby="q-text"></div>
+            </div>
+            <p class="feedback" id="feedback" role="status"></p>
+            <div class="actions">
+                <button class="btn btn-quiet" id="prev-btn" type="button"><svg class="icon"><use href="#i-left"/></svg> Indietro</button>
+                <button class="btn btn-main" id="next-btn" type="button"><span id="next-label">Salta</span> <svg class="icon"><use href="#i-right"/></svg></button>
+            </div>
+            <p class="keys">Da tastiera: <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> per rispondere, <kbd>←</kbd> <kbd>→</kbd> per spostarti.</p>
+        </section>
 
-        // Combina tutto
-        resultHTML += wrongAnswersHTML;
+        <section class="results" id="view-results" hidden>
+            <div class="sign" id="verdict">
+                <h1 id="verdict-title" tabindex="-1"></h1>
+                <p id="verdict-text"></p>
+                <button class="btn btn-sign" id="restart-btn" type="button">Fai un altro quiz <svg class="icon"><use href="#i-right"/></svg></button>
+            </div>
+            <dl class="tally">
+                <div><dt>Giuste</dt><dd id="n-ok"></dd></div>
+                <div><dt>Sbagliate</dt><dd id="n-no"></dd></div>
+                <div><dt>Senza risposta</dt><dd id="n-skip"></dd></div>
+                <div><dt>Tempo usato</dt><dd id="n-time"></dd></div>
+            </dl>
+            <h2 class="review-title" id="review-title"></h2>
+            <ol class="review" id="review"></ol>
+        </section>
+    </main>
 
-        // Mostra tutto nel contenitore dei risultati
-        document.getElementById("result").innerHTML = resultHTML;
-    }
+    <dialog id="map-dialog" aria-labelledby="map-title">
+        <div class="dialog-head">
+            <h2 id="map-title">Vai a una domanda</h2>
+            <button class="btn-icon" type="button" data-close aria-label="Chiudi"><svg class="icon"><use href="#i-cross"/></svg></button>
+        </div>
+        <div class="map" id="map"></div>
+    </dialog>
 
-    function restartQuiz() {
-        // Ricarica il quiz
-        location.reload();
-    }
+    <dialog id="end-dialog" aria-labelledby="end-title">
+        <h2 id="end-title">Terminare il quiz?</h2>
+        <p id="end-text"></p>
+        <div class="dialog-actions">
+            <button class="btn btn-quiet" type="button" data-close>Continua il quiz</button>
+            <button class="btn btn-main" type="button" id="confirm-end">Termina il quiz</button>
+        </div>
+    </dialog>
 
-    function updateProgressDisplay() {
-        const progressContainer = document.getElementById("question-progress");
-        let progressHTML = "";
-        for (let i = 0; i < numQuestions; i++) {
-            let statusClass = questionStatuses[i];
-            progressHTML += `<div class="progress-item ${statusClass}" onclick="goToQuestion(${i})"></div>`;
-        }
-        progressContainer.innerHTML = progressHTML;
-    }
-
-    function goToQuestion(index) {
-        currentQuestionIndex = index;
-        displayQuestion();
-    }
-
-    function startGlobalTimer() {
-        const timerElement = document.getElementById("global-timer");
-        // Aggiorna immediatamente il timer
-        const minutes = Math.floor(globalTimeLeft / 60);
-        const seconds = globalTimeLeft % 60;
-        timerElement.innerText = `Tempo rimanente: ${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
-
-
-        globalTimerInterval = setInterval(() => {
-            globalTimeLeft--;
-            const minutes = Math.floor(globalTimeLeft / 60);
-            const seconds = globalTimeLeft % 60;
-            timerElement.innerText = `Tempo rimanente: ${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
-
-            if (globalTimeLeft <= 0) {
-                clearInterval(globalTimerInterval);
-                showResults();
-            }
-        }, 1000);
-    }
-
-    window.onload = function() {
-        startGlobalTimer();
-        loadQuiz();
-    };
-</script>
+    <noscript>Per usare il quiz devi attivare JavaScript.</noscript>
+    <script src="assets/vendor/gsap.min.js"></script>
+    <script src="assets/app.js"></script>
 </body>
 
 </html>
